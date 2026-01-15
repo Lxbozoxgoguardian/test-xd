@@ -2,11 +2,12 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Light Text</title>
+<title>Simple Texting App</title>
 <style>
 body {
   font-family: Arial;
   background: #f5f5f5;
+  padding: 20px;
 }
 #chat {
   height: 300px;
@@ -14,48 +15,59 @@ body {
   background: white;
   padding: 10px;
   border: 1px solid #ccc;
+  margin-bottom: 10px;
+}
+input, button {
+  padding: 8px;
+  font-size: 14px;
+}
+#username {
+  width: 100px;
+}
+#msg {
+  width: 200px;
 }
 </style>
 </head>
 <body>
 
-<h2>Light Text</h2>
+<h2>Simple Texting App</h2>
 
-<input id="username" placeholder="Username"><br><br>
-<div id="chat"></div><br>
+Username: <input id="username" placeholder="Your name"><br><br>
+
+<div id="chat"></div>
 
 <input id="msg" placeholder="Type a message">
-<button onclick="send()">Send</button>
+<button onclick="sendMessage()">Send</button>
 
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbwHVoA0_WDi0XXIOfKFWiZUe4WjxbocvQRdiPeOsPwWrPULonIrzHv_dD8TSHWN90hQ/exec";
-const room = "main";
+const chatDiv = document.getElementById("chat");
 
-function send() {
-  fetch(API_URL, {
-    method: "POST",
-    body: JSON.stringify({
-      room,
-      username: username.value,
-      message: msg.value
-    })
-  });
-  msg.value = "";
-}
-
+// Load messages from localStorage
 function loadMessages() {
-  fetch(`${API_URL}?action=get&room=${room}`)
-    .then(r => r.json())
-    .then(data => {
-      chat.innerHTML = "";
-      data.forEach(m => {
-        chat.innerHTML += `<b>${m.username}</b>: ${m.message}<br>`;
-      });
-      chat.scrollTop = chat.scrollHeight;
-    });
+  const messages = JSON.parse(localStorage.getItem("messages") || "[]");
+  chatDiv.innerHTML = "";
+  messages.forEach(m => {
+    chatDiv.innerHTML += `<b>${m.username}</b>: ${m.message}<br>`;
+  });
+  chatDiv.scrollTop = chatDiv.scrollHeight;
 }
 
-setInterval(loadMessages, 2000); // polling
+// Save a new message
+function sendMessage() {
+  const username = document.getElementById("username").value || "Anonymous";
+  const message = document.getElementById("msg").value;
+  if (!message) return;
+
+  const messages = JSON.parse(localStorage.getItem("messages") || "[]");
+  messages.push({ username, message });
+  localStorage.setItem("messages", JSON.stringify(messages));
+  document.getElementById("msg").value = "";
+  loadMessages();
+}
+
+// Load messages on page load
+loadMessages();
 </script>
 
 </body>
